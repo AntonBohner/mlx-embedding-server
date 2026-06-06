@@ -1,0 +1,40 @@
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# secrets / local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# runtime / logs
+runtime/
+*.log
+*.err.log
+active-port
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# packaging
+build/
+dist/
+*.egg-info/
+
+# ML/model artifacts
+models/
+*.safetensors
+*.gguf
+*.onnx

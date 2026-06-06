@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mlx-embedding-server"
+version = "0.1.0"
+description = "OpenAI-compatible local embedding server for MLX models on Apple Silicon"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Anton Böhner" }]
+keywords = ["mlx", "embeddings", "openai-compatible", "rag", "apple-silicon", "fastapi"]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.34",
+  "pydantic>=2",
+  "mlx>=0.20",
+  "mlx-embeddings>=0.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/antonboehner/mlx-embedding-server"
+Repository = "https://github.com/antonboehner/mlx-embedding-server"
+Issues = "https://github.com/antonboehner/mlx-embedding-server/issues"
+
+[project.scripts]
+mlxembed = "qwen_embedding_server.cli:main"
+qwenembed = "qwen_embedding_server.cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qwen_embedding_server"]

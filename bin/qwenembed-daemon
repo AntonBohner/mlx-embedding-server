@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODERN_HOME="$HOME/.mlx-embedding-server"
+LEGACY_HOME="$HOME/.qwen-embedding-server"
+
+if [[ -n "${MLX_EMBED_SERVICE_HOME:-}" ]]; then
+  SERVICE_HOME="${MLX_EMBED_SERVICE_HOME}"
+elif [[ -n "${QWEN_EMBED_SERVICE_HOME:-}" ]]; then
+  SERVICE_HOME="${QWEN_EMBED_SERVICE_HOME}"
+elif [[ -d "${LEGACY_HOME}" && ! -d "${MODERN_HOME}" ]]; then
+  SERVICE_HOME="${LEGACY_HOME}"
+else
+  SERVICE_HOME="${MODERN_HOME}"
+fi
+
+SERVICE_ENV="${MLX_EMBED_SERVICE_ENV:-${QWEN_EMBED_SERVICE_ENV:-$SERVICE_HOME/service.env}}"
+
+if [[ -f "${SERVICE_ENV}" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${SERVICE_ENV}"
+  set +a
+fi
+
+export MLX_EMBED_HOST="${MLX_EMBED_HOST:-${QWEN_EMBED_HOST:-127.0.0.1}}"
+export MLX_EMBED_PORT="${MLX_EMBED_PORT:-${QWEN_EMBED_PORT:-8791}}"
+export MLX_EMBED_RUNTIME_DIR="${MLX_EMBED_RUNTIME_DIR:-${QWEN_EMBED_RUNTIME_DIR:-$SERVICE_HOME/runtime}}"
+
+mkdir -p "${MLX_EMBED_RUNTIME_DIR}"
+printf '%s\n' "${MLX_EMBED_PORT}" > "${MLX_EMBED_RUNTIME_DIR}/active-port"
+
+if [[ -n "${MLX_EMBED_PYTHON_BIN:-}" ]]; then
+  PYTHON_BIN="${MLX_EMBED_PYTHON_BIN}"
+elif [[ -n "${QWEN_EMBED_PYTHON_BIN:-}" ]]; then
+  PYTHON_BIN="${QWEN_EMBED_PYTHON_BIN}"
+elif [[ -x "/opt/miniconda3/envs/mlx-embed/bin/python" ]]; then
+  PYTHON_BIN="/opt/miniconda3/envs/mlx-embed/bin/python"
+else
+  PYTHON_BIN="python3"
+fi
+
+REPO_ROOT="${MLX_EMBED_REPO_ROOT:-${QWEN_EMBED_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}}"
+export PYTHONPATH="${REPO_ROOT}/src:${PYTHONPATH:-}"
+export PYTHONDONTWRITEBYTECODE="${PYTHONDONTWRITEBYTECODE:-1}"
+cd "${REPO_ROOT}"
+
+exec "${PYTHON_BIN}" -m uvicorn qwen_embedding_server.main:app --host "${MLX_EMBED_HOST}" --port "${MLX_EMBED_PORT}"

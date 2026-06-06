@@ -1,0 +1,12 @@
+name: mlx-embed
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - fastapi>=0.115
+      - uvicorn[standard]>=0.34
+      - pydantic>=2
+      - mlx
+      - mlx-embeddings

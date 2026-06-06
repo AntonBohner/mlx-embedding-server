@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile Python
+        run: python -m compileall -q src tests
+      - name: Unit tests without ML dependencies
+        run: PYTHONPATH=src python -m unittest discover -s tests
+      - name: Shell syntax
+        run: |
+          bash -n bin/mlxembed
+          bash -n bin/qwenembed
+          bash -n bin/qwenembed-daemon
+          bash -n scripts/install-launch-agent.sh
