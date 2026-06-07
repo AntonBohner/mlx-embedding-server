@@ -162,6 +162,12 @@ Embedding request example:
 
 The server returns an OpenAI-style list response with `data[].embedding`, `model`, and a rough `usage` field.
 
+## Roadmap and security
+
+- [`ROADMAP.md`](ROADMAP.md) tracks planned model compatibility, benchmark, reranker, integration, and local UI work.
+- [`SECURITY.md`](SECURITY.md) describes safe local/private-network deployment and vulnerability reporting.
+- [`AGENTS.md`](AGENTS.md) gives Codex/agent instructions for maintaining the project.
+
 ## Compatibility notes
 
 This project started as `qwen-embedding-server`. To avoid breaking existing local setups:
